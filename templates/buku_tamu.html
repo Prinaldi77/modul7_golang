@@ -1,0 +1,30 @@
+{{ define "content" }}
+<div class="page-header">
+    <h1>Buku Tamu</h1>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Tanggal Kunjungan</th>
+            <th>Nama</th>
+            <th>Instansi</th>
+            <th>Keperluan</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{ range .tamu }}
+        <tr>
+            <td>{{ .TanggalKunjungan.Format "2006-01-02 15:04" }}</td>
+            <td>{{ .Nama }}</td>
+            <td>{{ .Instansi }}</td>
+            <td>{{ .Keperluan }}</td>
+            <td>
+                <a href="/buku_tamu/hapus/{{ .IDTamu }}" class="btn-delete">Hapus</a>
+            </td>
+        </tr>
+        {{ end }}
+    </tbody>
+</table>
+{{ end }}

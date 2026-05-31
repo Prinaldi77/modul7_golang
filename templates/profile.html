@@ -1,0 +1,35 @@
+{{ define "content" }}
+<div class="page-header">
+    <h1>My Profile</h1>
+</div>
+
+<div style="display: flex; gap: 20px;">
+    <!-- Update Profile Form -->
+    <div style="flex: 1; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+        <h2>Update Data Profil</h2>
+        <form action="/profile/update" method="POST">
+            <label>Nama Lengkap</label>
+            <input type="text" name="nama" value="{{ .admin.Nama }}" required style="width: 100%; margin-bottom: 15px; padding: 10px; border: 1px solid #ddd; border-radius: 4px;" />
+            
+            <label>Username</label>
+            <input type="text" name="username" value="{{ .admin.Username }}" required style="width: 100%; margin-bottom: 15px; padding: 10px; border: 1px solid #ddd; border-radius: 4px;" />
+            
+            <button type="submit" class="btn-primary" style="width: 100%;">Simpan Profil</button>
+        </form>
+    </div>
+
+    <!-- Update Password Form -->
+    <div style="flex: 1; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+        <h2>Ubah Password</h2>
+        <form action="/profile/password" method="POST">
+            <label>Password Lama</label>
+            <input type="password" name="old_password" required style="width: 100%; margin-bottom: 15px; padding: 10px; border: 1px solid #ddd; border-radius: 4px;" />
+            
+            <label>Password Baru</label>
+            <input type="password" name="new_password" required style="width: 100%; margin-bottom: 15px; padding: 10px; border: 1px solid #ddd; border-radius: 4px;" />
+            
+            <button type="submit" class="btn-primary" style="width: 100%;">Ganti Password</button>
+        </form>
+    </div>
+</div>
+{{ end }}

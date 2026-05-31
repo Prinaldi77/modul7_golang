@@ -1,0 +1,71 @@
+{{ define "content" }}
+<div class="page-header">
+    <h1>Laporan Transaksi</h1>
+    <button class="btn-primary" onclick="window.print()">Print Laporan</button>
+</div>
+
+<div style="margin-bottom: 20px; background: #fff; padding: 15px; border-radius: 8px;">
+    <form action="/laporan" method="GET" style="display: flex; gap: 10px; align-items: flex-end;">
+        <div>
+            <label>Tanggal Mulai</label>
+            <input type="date" name="tanggal_mulai" class="form-control" value="{{ .tanggalMulai }}" required>
+        </div>
+        <div>
+            <label>Tanggal Selesai</label>
+            <input type="date" name="tanggal_selesai" class="form-control" value="{{ .tanggalSelesai }}" required>
+        </div>
+        <div>
+            <button type="submit" class="btn-primary">Filter</button>
+            <a href="/laporan" class="btn-default" style="margin-left:5px; text-decoration:none; padding:10px 15px; border:1px solid #ccc; border-radius:4px; color:#333; display:inline-block; box-sizing:border-box;">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="print-area">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>No Transaksi</th>
+                <th>Tgl Pinjam</th>
+                <th>Tgl Kembali</th>
+                <th>Siswa</th>
+                <th>Buku (Status)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{ range .transaksi }}
+            <tr>
+                <td>TRX-{{ .IDTransaksi }}</td>
+                <td>{{ .TanggalPinjam.Format "2006-01-02" }}</td>
+                <td>{{ .TanggalKembali.Format "2006-01-02" }}</td>
+                <td>{{ .Siswa.Nama }}</td>
+                <td>
+                    <ul style="margin:0; padding-left:20px;">
+                    {{ range .Detail }}
+                        <li>{{ .Buku.Judul }} ({{ if eq .StatusBuku "P" }}Pinjam{{ else }}Kembali{{ end }}){{ if gt .Denda 0 }} - Denda: <strong style="color:#ef4444;">Rp {{ .Denda }}</strong>{{ end }}</li>
+                    {{ end }}
+                    </ul>
+                </td>
+            </tr>
+            {{ end }}
+        </tbody>
+    </table>
+</div>
+
+<style>
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+        .print-area, .print-area * {
+            visibility: visible;
+        }
+        .print-area {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+        }
+    }
+</style>
+{{ end }}

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katalog Buku Perpustakaan</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; margin: 0; padding: 20px; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { color: #333; }
+        .header a { text-decoration: none; color: #007bff; font-weight: bold; margin: 0 10px; }
+        
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover { transform: translateY(-5px); }
+        
+        .card-img { width: 100%; height: 200px; object-fit: cover; background: #eee; }
+        .card-body { padding: 15px; flex: 1; display: flex; flex-direction: column; }
+        .card-title { font-size: 18px; font-weight: bold; margin: 0 0 10px 0; color: #333; }
+        .card-text { font-size: 14px; color: #666; margin: 5px 0; }
+        
+        .badge-available { background: #28a745; color: white; padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; display: inline-block; margin-top: auto; align-self: flex-start;}
+        .badge-unavailable { background: #dc3545; color: white; padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; display: inline-block; margin-top: auto; align-self: flex-start;}
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Katalog Buku Perpustakaan</h1>
+    <a href="/guestbook">Isi Buku Tamu</a> | <a href="/">Login Admin</a>
+</div>
+
+<div class="grid-container">
+    {{ range .buku }}
+    <div class="card">
+        <img src="/static/uploads/{{ .Foto }}" class="card-img" alt="Buku">
+        <div class="card-body">
+            <h3 class="card-title">{{ .Judul }}</h3>
+            <p class="card-text"><strong>Pengarang:</strong> {{ .Pengarang }}</p>
+            <p class="card-text"><strong>Kategori:</strong> {{ .Kategori.NamaKategori }}</p>
+            <p class="card-text"><strong>Rak:</strong> {{ .Rak.NamaRak }} ({{ .Rak.Lokasi }})</p>
+            
+            {{ if gt .JumlahBukuTersedia 0 }}
+                <span class="badge-available">Tersedia ({{ .JumlahBukuTersedia }})</span>
+            {{ else }}
+                <span class="badge-unavailable">Habis Dipinjam</span>
+            {{ end }}
+        </div>
+    </div>
+    {{ else }}
+    <p style="text-align: center; width: 100%;">Belum ada buku di katalog.</p>
+    {{ end }}
+</div>
+
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Perpustakaan</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+
+<body>
+    <div class="container">
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <div class="logo"><i class="fa-solid fa-book-open-reader"></i> Perpus App</div>
+
+            <ul class="menu">
+                <li onclick="window.location = '/dashboard'"><i class="fa-solid fa-chart-pie" style="width: 25px;"></i> Dashboard</li>
+
+                <li onclick="window.location = '/kategori'"><i class="fa-solid fa-tags" style="width: 25px;"></i> Kategori</li>
+
+                <li onclick="window.location = '/rak'"><i class="fa-solid fa-layer-group" style="width: 25px;"></i> Rak</li>
+
+                <li onclick="window.location = '/buku'"><i class="fa-solid fa-book" style="width: 25px;"></i> Buku</li>
+
+                <li onclick="window.location = '/siswa'"><i class="fa-solid fa-users" style="width: 25px;"></i> Siswa</li>
+
+                <li onclick="window.location = '/scan'"><i class="fa-solid fa-qrcode" style="width: 25px;"></i> Scan QR</li>
+
+                <li onclick="window.location = '/transaksi'"><i class="fa-solid fa-right-left" style="width: 25px;"></i> Transaksi</li>
+                
+                <li onclick="window.location = '/laporan'"><i class="fa-solid fa-print" style="width: 25px;"></i> Laporan</li>
+
+                <li onclick="window.location = '/buku_tamu'"><i class="fa-solid fa-book-open" style="width: 25px;"></i> Buku Tamu</li>
+
+                <li onclick="window.location = '/admin'"><i class="fa-solid fa-user-shield" style="width: 25px;"></i> Admin</li>
+
+                <li onclick="window.location = '/profile'"><i class="fa-solid fa-user-gear" style="width: 25px;"></i> Profile</li>
+            </ul>
+        </div>
+
+        <!-- MAIN -->
+        <div class="main">
+            <!-- TOPBAR -->
+            <div class="topbar">
+                <h2 id="page-title">{{ .title }}</h2>
+
+                <div class="top-right">
+                    <div class="profile">{{ .user }}</div>
+                    <a href="/logout" class="logout-btn">Logout</a>
+                </div>
+            </div>
+
+            <!-- CONTENT -->
+            <div id="content">{{ template "content" . }}</div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,115 @@
+{{ define "content" }}
+<div class="page-header">
+    <h1>Scan QR Code Peminjaman / Pengembalian</h1>
+</div>
+
+<div style="display: flex; gap: 20px;">
+    <!-- Scanner Area -->
+    <div style="flex: 1; background: #fff; padding: 20px; border-radius: 8px;">
+        <div id="reader" style="width: 100%;"></div>
+    </div>
+
+    <!-- Manual / Action Area -->
+    <div style="flex: 1; background: #fff; padding: 20px; border-radius: 8px;">
+        <h2>Aksi Transaksi</h2>
+        
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label>Mode Transaksi</label>
+            <select id="modeTransaksi" class="form-control" style="width:100%; padding: 8px;" onchange="toggleSiswa()">
+                <option value="pinjam">Pinjam Buku</option>
+                <option value="kembali">Kembalikan Buku</option>
+            </select>
+        </div>
+
+        <div class="form-group" id="siswaGroup" style="margin-bottom: 15px;">
+            <label>Siswa (Hanya untuk pinjam)</label>
+            <select id="idSiswa" class="form-control" style="width:100%; padding: 8px;">
+                {{ range .siswa }}
+                <option value="{{ .IDSiswa }}">{{ .NIS }} - {{ .Nama }}</option>
+                {{ end }}
+            </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label>Hasil Scan (Kode QR Buku)</label>
+            <input type="text" id="scanResult" class="form-control" style="width:100%; padding: 8px;" placeholder="Kode buku akan otomatis muncul" readonly>
+        </div>
+
+        <button class="btn-primary" onclick="prosesTransaksi()" style="width: 100%;">Proses Transaksi</button>
+        
+        <div id="alertMsg" style="margin-top: 20px; font-weight: bold; padding: 10px; display: none; border-radius: 5px;"></div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<script>
+    function toggleSiswa() {
+        const mode = document.getElementById("modeTransaksi").value;
+        if(mode === "kembali") {
+            document.getElementById("siswaGroup").style.display = "none";
+        } else {
+            document.getElementById("siswaGroup").style.display = "block";
+        }
+    }
+
+    function onScanSuccess(decodedText, decodedResult) {
+        document.getElementById("scanResult").value = decodedText;
+        // Opsional: otomatis proses setelah scan
+        // prosesTransaksi();
+    }
+    
+    function onScanFailure(error) {
+        // handle failure silently
+    }
+
+    let html5QrcodeScanner = new Html5QrcodeScanner(
+        "reader", { fps: 10, qrbox: {width: 250, height: 250} }, false);
+    html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+
+    async function prosesTransaksi() {
+        const mode = document.getElementById("modeTransaksi").value;
+        const qrcode = document.getElementById("scanResult").value;
+        const idSiswa = document.getElementById("idSiswa").value;
+
+        if(!qrcode) {
+            showAlert("Silakan scan QR Code buku terlebih dahulu", "red");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("qrcode", qrcode);
+        if(mode === "pinjam") {
+            formData.append("id_siswa", idSiswa);
+        }
+
+        const endpoint = mode === "pinjam" ? "/transaksi/pinjam" : "/transaksi/kembali";
+
+        try {
+            const res = await fetch(endpoint, {
+                method: "POST",
+                body: formData
+            });
+            const data = await res.json();
+            
+            if(res.ok) {
+                showAlert(data.message, "green");
+                document.getElementById("scanResult").value = "";
+            } else {
+                showAlert("Gagal: " + data.message, "red");
+            }
+        } catch(e) {
+            showAlert("Terjadi kesalahan sistem", "red");
+        }
+    }
+
+    function showAlert(msg, color) {
+        const alertBox = document.getElementById("alertMsg");
+        alertBox.innerText = msg;
+        alertBox.style.color = color;
+        alertBox.style.backgroundColor = color === 'green' ? '#e6ffe6' : '#ffe6e6';
+        alertBox.style.display = "block";
+        
+        setTimeout(() => { alertBox.style.display = "none"; }, 5000);
+    }
+</script>
+{{ end }}

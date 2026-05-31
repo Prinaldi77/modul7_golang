@@ -1,0 +1,62 @@
+{{ define "content" }}
+<div class="page-header">
+    <h1>Data Admin</h1>
+    <button class="btn-primary" onclick="openModal()">+ Tambah Admin</button>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID Admin</th>
+            <th>Username</th>
+            <th>Nama</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{ range .admin }}
+        <tr>
+            <td>{{ .IDAdmin }}</td>
+            <td>{{ .Username }}</td>
+            <td>{{ .Nama }}</td>
+            <td>
+                <button class="btn-edit" onclick="editAdmin('{{ .IDAdmin }}')">Edit</button>
+                <a href="/admin/hapus/{{ .IDAdmin }}" class="btn-delete">Hapus</a>
+            </td>
+        </tr>
+        {{ end }}
+    </tbody>
+</table>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <h2 id="modal-title">Tambah Admin</h2>
+        <form id="formAdmin" action="/admin/tambah" method="POST">
+            <input type="text" name="nama" placeholder="Nama Lengkap" required />
+            <input type="text" name="username" placeholder="Username" required />
+            <input type="password" name="password" placeholder="Password (isi jika mengubah)" />
+
+            <div class="modal-footer">
+                <button type="button" class="btn-close" onclick="closeModal()">Tutup</button>
+                <button type="submit" class="btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    async function editAdmin(id) {
+        const response = await fetch("/admin/detail/" + id);
+        const data = await response.json();
+        
+        openModal();
+        document.getElementById("modal-title").innerText = "Edit Admin";
+        const form = document.getElementById("formAdmin");
+        form.action = "/admin/edit/" + id;
+        form.nama.value = data.nama;
+        form.username.value = data.username;
+        form.password.value = "";
+    }
+</script>
+{{ end }}

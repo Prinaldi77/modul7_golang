@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Isi Buku Tamu</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .form-container { background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        .form-container h2 { margin-top: 0; color: #333; text-align: center; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #666; }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        .btn-submit { width: 100%; padding: 12px; background: #007bff; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; }
+        .btn-submit:hover { background: #0056b3; }
+        .success-msg { color: green; text-align: center; margin-bottom: 20px; font-weight: bold; }
+        .btn-back { display: block; text-align: center; margin-top: 15px; color: #007bff; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <h2>Buku Tamu Perpustakaan</h2>
+    
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        if(urlParams.get('success') === '1') {
+            document.write('<div class="success-msg">Terima kasih telah mengisi buku tamu!</div>');
+        }
+    </script>
+
+    <form action="/guestbook/submit" method="POST">
+        <div class="form-group">
+            <label>Nama Lengkap</label>
+            <input type="text" name="nama" required>
+        </div>
+        <div class="form-group">
+            <label>Instansi / Asal</label>
+            <input type="text" name="instansi" required>
+        </div>
+        <div class="form-group">
+            <label>Keperluan</label>
+            <textarea name="keperluan" rows="4" required></textarea>
+        </div>
+        <button type="submit" class="btn-submit">Kirim</button>
+    </form>
+    
+    <a href="/katalog" class="btn-back">Lihat Katalog Buku</a>
+</div>
+
+</body>
+</html>

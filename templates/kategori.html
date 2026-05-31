@@ -1,0 +1,59 @@
+{{ define "content" }}
+<div class="page-header">
+    <h1>Data Kategori</h1>
+    <button class="btn-primary" onclick="openModal()">+ Tambah Kategori</button>
+</div>
+
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nama Kategori</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{ range .kategori }}
+            <tr>
+                <td>{{ .IDKategori }}</td>
+                <td>{{ .NamaKategori }}</td>
+                <td>
+                    <button class="btn-edit" onclick="editKategori('{{ .IDKategori }}', '{{ .NamaKategori }}')">Edit</button>
+                    <a href="/kategori/hapus/{{ .IDKategori }}" class="btn-delete">Hapus</a>
+                </td>
+            </tr>
+            {{ end }}
+        </tbody>
+    </table>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <h2 id="modal-title">Tambah Kategori</h2>
+        <form id="formKategori" action="/kategori/tambah" method="POST">
+            <div class="form-group">
+                <label>Nama Kategori</label>
+                <input type="text" name="nama_kategori" placeholder="Masukkan nama kategori" required />
+            </div>
+            
+            <div class="modal-footer">
+                <button type="button" class="btn-close" onclick="closeModal()">Tutup</button>
+                <button type="submit" class="btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function editKategori(id, nama) {
+        openModal();
+        document.getElementById("modal-title").innerText = "Edit Kategori";
+        
+        const form = document.getElementById("formKategori");
+        form.action = "/kategori/edit/" + id;
+        form.nama_kategori.value = nama;
+    }
+</script>
+{{ end }}

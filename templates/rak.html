@@ -1,0 +1,66 @@
+{{ define "content" }}
+<div class="page-header">
+    <h1>Data Rak</h1>
+    <button class="btn-primary" onclick="openModal()">+ Tambah Rak</button>
+</div>
+
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nama Rak</th>
+                <th>Lokasi</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{ range .rak }}
+            <tr>
+                <td>{{ .IDRak }}</td>
+                <td>{{ .NamaRak }}</td>
+                <td>{{ .Lokasi }}</td>
+                <td>
+                    <button class="btn-edit" onclick="editRak('{{ .IDRak }}', '{{ .NamaRak }}', '{{ .Lokasi }}')">Edit</button>
+                    <a href="/rak/hapus/{{ .IDRak }}" class="btn-delete">Hapus</a>
+                </td>
+            </tr>
+            {{ end }}
+        </tbody>
+    </table>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <h2 id="modal-title">Tambah Rak</h2>
+        <form id="formRak" action="/rak/tambah" method="POST">
+            <div class="form-group">
+                <label>Nama Rak</label>
+                <input type="text" name="nama_rak" placeholder="Masukkan nama rak" required />
+            </div>
+            <div class="form-group">
+                <label>Lokasi Rak</label>
+                <input type="text" name="lokasi" placeholder="Masukkan lokasi rak" required />
+            </div>
+            
+            <div class="modal-footer">
+                <button type="button" class="btn-close" onclick="closeModal()">Tutup</button>
+                <button type="submit" class="btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function editRak(id, nama, lokasi) {
+        openModal();
+        document.getElementById("modal-title").innerText = "Edit Rak";
+        
+        const form = document.getElementById("formRak");
+        form.action = "/rak/edit/" + id;
+        form.nama_rak.value = nama;
+        form.lokasi.value = lokasi;
+    }
+</script>
+{{ end }}

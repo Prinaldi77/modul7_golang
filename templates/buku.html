@@ -1,0 +1,159 @@
+{{ define "content" }}
+<div class="page-header">
+    <h1>Data Buku</h1>
+    <button class="btn-primary" onclick="openModal()">+ Tambah Buku</button>
+</div>
+
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID Buku</th>
+                <th>Cover</th>
+                <th>Info Buku</th>
+                <th>Kategori & Rak</th>
+                <th>Status Stok</th>
+                <th>QR Code</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{ range .buku }}
+            <tr>
+                <td><strong>{{ .IDBuku }}</strong></td>
+                <td>
+                    {{ if and (ne .Foto "-") (ne .Foto "") }}
+                    <img src="/static/uploads/{{ .Foto }}" class="foto-table" alt="Buku" />
+                    {{ else }}
+                    <div style="width:50px; height:50px; background:#e2e8f0; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:10px; color:#64748b;">No Img</div>
+                    {{ end }}
+                </td>
+                <td>
+                    <strong style="color: #4318FF;">{{ .Judul }}</strong><br>
+                    <small style="color: #a3aed1;">{{ .Pengarang }} | {{ .Penerbit }} ({{ .TahunTerbit }})</small><br>
+                    <small style="color: #64748b;">ISBN: {{ .ISBN }}</small>
+                </td>
+                <td>
+                    <span style="background: #e0e5f2; padding: 2px 8px; border-radius: 4px; font-size: 11px;">{{ .Kategori.NamaKategori }}</span><br>
+                    <small style="color: #64748b; margin-top: 5px; display: inline-block;">Rak: {{ .Rak.NamaRak }}</small>
+                </td>
+                <td>
+                    <div style="font-size: 13px;">Tersedia: <strong>{{ .JumlahBukuTersedia }}</strong> / {{ .Stok }}</div>
+                    <div style="font-size: 13px; color: #ef4444;">Dipinjam: <strong>{{ .JumlahBukuDipinjam }}</strong></div>
+                </td>
+                <td><small>{{ .QRCode }}</small></td>
+                <td>
+                    <button class="btn-edit" onclick="editBuku('{{ .IDBuku }}')" style="margin-bottom: 5px;">Edit</button><br>
+                    <a href="/buku/hapus/{{ .IDBuku }}" class="btn-delete">Hapus</a>
+                </td>
+            </tr>
+            {{ end }}
+        </tbody>
+    </table>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+    <div class="modal-content large">
+        <h2 id="modal-title">Tambah Buku</h2>
+        <form id="formBuku" action="/buku/tambah" method="POST" enctype="multipart/form-data">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>ID Buku</label>
+                    <input type="text" name="id_buku" id="id_buku" placeholder="Otomatis jika kosong" />
+                </div>
+                <div class="form-group">
+                    <label>ISBN</label>
+                    <input type="text" name="isbn" placeholder="ISBN" required />
+                </div>
+                
+                <div class="form-group full">
+                    <label>Judul Buku</label>
+                    <input type="text" name="judul" placeholder="Judul Buku" required />
+                </div>
+                
+                <div class="form-group">
+                    <label>Pengarang</label>
+                    <input type="text" name="pengarang" placeholder="Pengarang" required />
+                </div>
+                <div class="form-group">
+                    <label>Penerbit</label>
+                    <input type="text" name="penerbit" placeholder="Penerbit" required />
+                </div>
+                
+                <div class="form-group">
+                    <label>Tahun Terbit</label>
+                    <input type="number" name="tahun_terbit" placeholder="Tahun Terbit" required />
+                </div>
+                <div class="form-group">
+                    <label>Total Stok</label>
+                    <input type="number" name="stok" placeholder="Total Stok Keseluruhan" required />
+                </div>
+                
+                <div class="form-group">
+                    <label>Kategori</label>
+                    <select name="id_kategori" required>
+                        <option value="">Pilih Kategori</option>
+                        {{ range .kategori }}
+                        <option value="{{ .IDKategori }}">{{ .NamaKategori }}</option>
+                        {{ end }}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Rak</label>
+                    <select name="id_rak" required>
+                        <option value="">Pilih Rak</option>
+                        {{ range .rak }}
+                        <option value="{{ .IDRak }}">{{ .NamaRak }} - {{ .Lokasi }}</option>
+                        {{ end }}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Jumlah Tersedia</label>
+                    <input type="number" name="jumlah_buku_tersedia" placeholder="Buku yang bisa dipinjam saat ini" required />
+                </div>
+                <div class="form-group">
+                    <label>Kode QR</label>
+                    <input type="text" name="qrcode" placeholder="Opsional (Otomatis dibuat)" />
+                </div>
+                
+                <div class="form-group full">
+                    <label>Foto Cover</label>
+                    <input type="file" name="foto" accept="image/*" />
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-close" onclick="closeModal()">Tutup</button>
+                <button type="submit" class="btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    async function editBuku(id) {
+        const response = await fetch("/buku/detail/" + id);
+        const data = await response.json();
+        
+        openModal();
+        document.getElementById("modal-title").innerText = "Edit Buku";
+        const form = document.getElementById("formBuku");
+        form.action = "/buku/edit/" + id;
+        
+        form.id_buku.value = data.id_buku;
+        form.id_buku.readOnly = true;
+        form.isbn.value = data.isbn;
+        form.judul.value = data.judul;
+        form.pengarang.value = data.pengarang;
+        form.penerbit.value = data.penerbit;
+        form.tahun_terbit.value = data.tahun_terbit;
+        form.stok.value = data.stok;
+        form.id_kategori.value = data.id_kategori;
+        form.id_rak.value = data.id_rak;
+        form.jumlah_buku_tersedia.value = data.jumlah_buku_tersedia;
+        form.qrcode.value = data.qrcode;
+    }
+</script>
+{{ end }}

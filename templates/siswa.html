@@ -1,0 +1,128 @@
+{{ define "content" }}
+<div class="page-header">
+    <h1>Data Siswa</h1>
+    <button class="btn-primary" onclick="openModal()">+ Tambah Siswa</button>
+</div>
+
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Foto</th>
+                <th>NIS</th>
+                <th>Info Siswa</th>
+                <th>Kontak / Alamat</th>
+                <th>Status</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{ range .siswa }}
+            <tr>
+                <td>
+                    <img src="/static/uploads/{{ .Foto }}" class="foto-table avatar" alt="Siswa" />
+                </td>
+                <td><strong>{{ .NIS }}</strong></td>
+                <td>
+                    <strong style="color: #2b3674;">{{ .Nama }}</strong><br>
+                    <small style="color: #64748b;">Kelas: {{ .Kelas }} | JK: {{ if eq .JenisKelamin "L" }}Laki-Laki{{ else }}Perempuan{{ end }}</small>
+                </td>
+                <td>
+                    <span style="font-size: 13px;">{{ .NoTelp }}</span><br>
+                    <small style="color: #a3aed1;">{{ .Alamat }}</small>
+                </td>
+                <td>
+                    {{ if eq .Status "A" }}
+                        <span style="background: #e6ffe6; color: #166534; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold;">Aktif</span>
+                    {{ else }}
+                        <span style="background: #ffe6e6; color: #991b1b; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold;">Non-Aktif</span>
+                    {{ end }}
+                </td>
+                <td>
+                    <button class="btn-edit" onclick="editSiswa('{{ .IDSiswa }}')">Edit</button>
+                    <a href="/siswa/hapus/{{ .IDSiswa }}" class="btn-delete">Hapus</a>
+                </td>
+            </tr>
+            {{ end }}
+        </tbody>
+    </table>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+    <div class="modal-content large">
+        <h2 id="modal-title">Tambah Siswa</h2>
+        <form id="formSiswa" action="/siswa/tambah" method="POST" enctype="multipart/form-data">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>NIS</label>
+                    <input type="text" name="nis" placeholder="Nomor Induk Siswa" required />
+                </div>
+                <div class="form-group">
+                    <label>Nama Lengkap</label>
+                    <input type="text" name="nama" placeholder="Nama Lengkap" required />
+                </div>
+                
+                <div class="form-group">
+                    <label>Jenis Kelamin</label>
+                    <select name="jenis_kelamin" required>
+                        <option value="L">Laki-Laki</option>
+                        <option value="P">Perempuan</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Kelas</label>
+                    <input type="text" name="kelas" placeholder="Contoh: 10 IPA 1" required />
+                </div>
+                
+                <div class="form-group full">
+                    <label>Alamat Lengkap</label>
+                    <input type="text" name="alamat" placeholder="Alamat lengkap" required />
+                </div>
+                
+                <div class="form-group">
+                    <label>Nomor Telepon</label>
+                    <input type="text" name="no_telp" placeholder="08123xxxx" required />
+                </div>
+                <div class="form-group">
+                    <label>Status Siswa</label>
+                    <select name="status" required>
+                        <option value="A">Aktif</option>
+                        <option value="N">Non-Aktif</option>
+                    </select>
+                </div>
+                
+                <div class="form-group full">
+                    <label>Foto Profile</label>
+                    <input type="file" name="foto" accept="image/*" />
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-close" onclick="closeModal()">Tutup</button>
+                <button type="submit" class="btn-primary">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    async function editSiswa(id) {
+        const response = await fetch("/siswa/detail/" + id);
+        const data = await response.json();
+        
+        openModal();
+        document.getElementById("modal-title").innerText = "Edit Siswa";
+        const form = document.getElementById("formSiswa");
+        form.action = "/siswa/edit/" + id;
+        
+        form.nis.value = data.nis;
+        form.nama.value = data.nama;
+        form.jenis_kelamin.value = data.jenis_kelamin;
+        form.kelas.value = data.kelas;
+        form.alamat.value = data.alamat;
+        form.no_telp.value = data.no_telp;
+        form.status.value = data.status;
+    }
+</script>
+{{ end }}

@@ -1,0 +1,93 @@
+{{ define "content" }}
+<div class="cards">
+    <div class="card">
+        <h3>Total Buku</h3>
+        <p>{{ .totalBuku }}</p>
+    </div>
+    <div class="card">
+        <h3>Total Siswa</h3>
+        <p>{{ .totalSiswa }}</p>
+    </div>
+    <div class="card">
+        <h3>Peminjaman</h3>
+        <p>{{ .totalTransaksi }}</p>
+    </div>
+</div>
+
+<div class="welcome" style="margin-bottom:20px;">
+    <h1>Selamat Datang 👋</h1>
+    <p>Sistem Informasi Perpustakaan Modern</p>
+</div>
+
+<!-- CHARTS AREA -->
+<div style="display: flex; gap: 20px; flex-wrap: wrap;">
+    <div style="flex: 1; min-width: 300px; background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+        <h3>Statistik Peminjaman (7 Hari Terakhir)</h3>
+        <canvas id="chartPeminjaman"></canvas>
+    </div>
+    <div style="flex: 1; min-width: 300px; background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+        <h3>Statistik Buku Tamu (7 Hari Terakhir)</h3>
+        <canvas id="chartTamu"></canvas>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Parse data from Go templates
+    const rawPeminjaman = [];
+    {{ range .peminjamanData }}
+    rawPeminjaman.push({tanggal: "{{ .Tanggal }}", total: Number("{{ .Total }}")});
+    {{ end }}
+    
+    const rawTamu = [];
+    {{ range .tamuData }}
+    rawTamu.push({tanggal: "{{ .Tanggal }}", total: Number("{{ .Total }}")});
+    {{ end }}
+    
+    // We expect array of objects: {tanggal: "2023-01-01", total: 5}
+    const peminjamanLabels = rawPeminjaman ? rawPeminjaman.map(item => item.tanggal) : [];
+    const peminjamanTotals = rawPeminjaman ? rawPeminjaman.map(item => item.total) : [];
+    
+    const tamuLabels = rawTamu ? rawTamu.map(item => item.tanggal) : [];
+    const tamuTotals = rawTamu ? rawTamu.map(item => item.total) : [];
+
+    // Chart Peminjaman
+    new Chart(document.getElementById('chartPeminjaman'), {
+        type: 'line',
+        data: {
+            labels: peminjamanLabels.length > 0 ? peminjamanLabels : ['Tidak ada data'],
+            datasets: [{
+                label: 'Jumlah Peminjaman',
+                data: peminjamanTotals.length > 0 ? peminjamanTotals : [0],
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0,123,255,0.1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    // Chart Tamu
+    new Chart(document.getElementById('chartTamu'), {
+        type: 'bar',
+        data: {
+            labels: tamuLabels.length > 0 ? tamuLabels : ['Tidak ada data'],
+            datasets: [{
+                label: 'Jumlah Kunjungan',
+                data: tamuTotals.length > 0 ? tamuTotals : [0],
+                backgroundColor: '#28a745',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+</script>
+{{ end }}
